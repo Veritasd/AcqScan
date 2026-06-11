@@ -1,0 +1,88 @@
+{% extends "_layout.html" %}
+{% block title %}资产分拣{% endblock %}
+{% block submenu %}
+  <a class="sub-item active" data-sub="sort">⌬ 自动归类</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">资产分拣</div>
+    <div class="page-desc">混在一块的资产自动归类: IP / URL / 域名 / 清理 URL</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">输入</div>
+  <textarea class="form-control" id="st-input" rows="10" placeholder="啥格式都行, 一行一个, 自动识别"></textarea>
+  <div class="divider"></div>
+  <button class="btn btn-primary" id="st-go" type="button">分拣</button>
+  <button class="btn btn-ghost" id="st-fill" type="button">填示例</button>
+</div>
+
+<div class="card">
+  <div class="card-title">分拣结果</div>
+  <div class="grid-2">
+    <div>
+      <div class="form-label">域名 <span class="muted" id="c-dom"></span></div>
+      <textarea class="form-control" id="out-dom" rows="6" readonly></textarea>
+      <button class="btn btn-ghost btn-sm" data-copy="out-dom" type="button" style="margin-top:6px;">复制</button>
+    </div>
+    <div>
+      <div class="form-label">IP <span class="muted" id="c-ip"></span></div>
+      <textarea class="form-control" id="out-ip" rows="6" readonly></textarea>
+      <button class="btn btn-ghost btn-sm" data-copy="out-ip" type="button" style="margin-top:6px;">复制</button>
+    </div>
+    <div>
+      <div class="form-label">URL <span class="muted" id="c-url"></span></div>
+      <textarea class="form-control" id="out-url" rows="6" readonly></textarea>
+      <button class="btn btn-ghost btn-sm" data-copy="out-url" type="button" style="margin-top:6px;">复制</button>
+    </div>
+    <div>
+      <div class="form-label">清理 URL <span class="muted" id="c-cu">(去 path/去 query/去尾斜杠)</span> <span class="muted" id="c-cun"></span></div>
+      <textarea class="form-control" id="out-cu" rows="6" readonly></textarea>
+      <button class="btn btn-ghost btn-sm" data-copy="out-cu" type="button" style="margin-top:6px;">复制</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="form-label">分拣明细</div>
+  <div id="st-detail"></div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("st-fill").addEventListener("click", function () {
+    document.getElementById("st-input").value =
+      "https://www.baidu.com/path\n192.168.1.1\n10.0.0.5:8080\nexample.com\nhttp://test.cn/api?id=1\nmail.google.com\nexample.org:443\n1.2.3.4\nfoo.com.cn\nnot-a-domain\n999.999.1.1\nhttps://github.com/x/y/z?a=1&b=2";
+  });
+  document.getElementById("st-go").addEventListener("click", function () {
+    var t = document.getElementById("st-input").value;
+    if (!t.trim()) { AQ.toast("先贴点", "error"); return; }
+    AQ.api("/api/sorter/sort", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t }) })
+      .then(function (r) {
+        document.getElementById("out-dom").value = (r.domain    || []).join("\n");
+        document.getElementById("out-ip").value  = (r.ip        || []).join("\n");
+        document.getElementById("out-url").value = (r.url       || []).join("\n");
+        document.getElementById("out-cu").value  = (r.clean_url || []).join("\n");
+        document.getElementById("c-dom").textContent = (r.domain    || []).length + " 条";
+        document.getElementById("c-ip").textContent  = (r.ip        || []).length + " 条";
+        document.getElementById("c-url").textContent = (r.url       || []).length + " 条";
+        document.getElementById("c-cun").textContent = (r.clean_url || []).length + " 条";
+        AQ.renderTable(document.getElementById("st-detail"), r.items || [], [
+          { key: "raw", title: "原始" },
+          { key: "type", title: "类型" },
+          { key: "value", title: "识别结果" },
+          { key: "reason", title: "依据" },
+        ]);
+      });
+  });
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      AQ.copy(document.getElementById(b.dataset.copy).value);
+    });
+  });
+});
+</script>
+{% endblock %}

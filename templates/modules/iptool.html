@@ -1,0 +1,57 @@
+{% extends "_layout.html" %}
+{% block title %}IP 转换{% endblock %}
+{% block submenu %}
+  <a class="sub-item active" data-sub="conv">⌖ 5 列排版</a>
+  <a class="sub-item" data-sub="com">✎ 逗号串</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">IP 转换</div>
+    <div class="page-desc">IP 段 / 单 IP 转 5 列 (C 段自动聚合), 跟转逗号串行</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">输入</div>
+  <textarea class="form-control" id="ip-in" rows="8" placeholder="支持单 IP / 段 (192.168.1.0/24) / 范围 (192.168.1.1-192.168.1.255) 混合输入"></textarea>
+  <div class="divider"></div>
+  <button class="btn btn-primary" id="ip5-go" type="button">5 列排版</button>
+  <button class="btn btn-ghost"   id="ipc-go" type="button">逗号串行</button>
+  <button class="btn btn-ghost"   id="ip-fill" type="button">填示例</button>
+</div>
+
+<div class="card">
+  <div class="card-title">输出</div>
+  <textarea class="form-control" id="ip-out" rows="14"></textarea>
+  <div class="divider"></div>
+  <button class="btn btn-ghost btn-sm" id="ip-copy" type="button">复制结果</button>
+  <span class="muted" id="ip-stat" style="margin-left:10px; font-size:12px;"></span>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("ip-fill").addEventListener("click", function () {
+    document.getElementById("ip-in").value = "192.168.1.0/28\n10.0.0.1\n172.16.5.1-172.16.5.10\n8.8.8.8\n1.1.1.1/30";
+  });
+  function run(mode) {
+    var t = document.getElementById("ip-in").value;
+    if (!t.trim()) { AQ.toast("先填", "error"); return; }
+    AQ.api("/api/iptool/" + (mode === "5col" ? "fivecol" : "csv"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t })
+    }).then(function (r) {
+      document.getElementById("ip-out").value = r.output;
+      document.getElementById("ip-stat").textContent = "共 " + r.count + " 条";
+    });
+  }
+  document.getElementById("ip5-go").addEventListener("click", function () { run("5col"); });
+  document.getElementById("ipc-go").addEventListener("click", function () { run("csv"); });
+  document.getElementById("ip-copy").addEventListener("click", function () {
+    AQ.copy(document.getElementById("ip-out").value);
+  });
+});
+</script>
+{% endblock %}

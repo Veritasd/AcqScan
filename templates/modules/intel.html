@@ -1,0 +1,110 @@
+{% extends "_layout.html" %}
+{% block title %}情报追踪{% endblock %}
+{% block submenu %}
+  <a class="sub-item active" data-sub="ip">⌖ IP 归属</a>
+  <a class="sub-item" data-sub="phone">☏ 手机号</a>
+  <a class="sub-item" data-sub="whois">✎ Whois</a>
+  <a class="sub-item" data-sub="reverse">⌘ 同服域名</a>
+  <a class="sub-item" data-sub="email">✉ 邮箱聚合</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">情报追踪</div>
+    <div class="page-desc">IP / 手机号 / 域名 / Whois 聚合查询</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="ip">IP 归属</div>
+  <div class="tab" data-tab="phone">手机号</div>
+  <div class="tab" data-tab="whois">Whois</div>
+  <div class="tab" data-tab="reverse">同服域名</div>
+  <div class="tab" data-tab="email">邮箱聚合</div>
+</div>
+
+<div class="tab-panel active" data-panel="ip">
+  <div class="card">
+    <div class="card-title">IP 归属 / 反查</div>
+    <div class="input-row">
+      <input class="form-control" id="ip-input" placeholder="8.8.8.8 或 8.8.8.8,1.1.1.1 多个逗号">
+      <button class="btn btn-primary" id="ip-go" type="button">查询</button>
+    </div>
+    <div id="ip-out" class="output-area" style="margin-top:14px;"><span class="placeholder">结果在这儿显示</span></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="phone">
+  <div class="card">
+    <div class="card-title">手机号归属</div>
+    <div class="input-row">
+      <input class="form-control" id="phone-input" placeholder="13800138000">
+      <button class="btn btn-primary" id="phone-go" type="button">查询</button>
+    </div>
+    <div id="phone-out" class="output-area" style="margin-top:14px;"><span class="placeholder">结果在这儿显示</span></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="whois">
+  <div class="card">
+    <div class="card-title">域名 Whois</div>
+    <div class="input-row">
+      <input class="form-control" id="whois-input" placeholder="example.com">
+      <button class="btn btn-primary" id="whois-go" type="button">查询</button>
+    </div>
+    <div id="whois-out" class="output-area" style="margin-top:14px;"><span class="placeholder">结果在这儿显示</span></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="reverse">
+  <div class="card">
+    <div class="card-title">同 IP 站点反查</div>
+    <div class="input-row">
+      <input class="form-control" id="rev-input" placeholder="8.8.8.8">
+      <button class="btn btn-primary" id="rev-go" type="button">查询</button>
+    </div>
+    <div id="rev-out" class="output-area" style="margin-top:14px;"><span class="placeholder">结果在这儿显示</span></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="email">
+  <div class="card">
+    <div class="card-title">邮箱聚合</div>
+    <div class="input-row">
+      <input class="form-control" id="em-input" placeholder="example.com">
+      <button class="btn btn-primary" id="em-go" type="button">查询</button>
+    </div>
+    <div id="em-out" class="output-area" style="margin-top:14px;"><span class="placeholder">结果在这儿显示</span></div>
+  </div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  function wire(btnId, inId, outId, api, payloadKey) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var v = document.getElementById(inId).value.trim();
+      if (!v) { AQ.toast("先填个值", "error"); return; }
+      var out = document.getElementById(outId);
+      out.innerHTML = '<span class="placeholder"><span class="spinner"></span> 跑着...</span>';
+      var payload = {}; payload[payloadKey] = v;
+      AQ.submit("/api/intel/" + api, payload, function (p) {
+        if (p.partial && p.partial.length) {
+          AQ.setOut(out, p.partial.join("\n"));
+        }
+      }, function (err, r) {
+        if (err) { out.textContent = "挂了: " + err.message; return; }
+        AQ.setOut(out, r.output || JSON.stringify(r, null, 2));
+      });
+    });
+  }
+  wire("ip-go",    "ip-input",    "ip-out",    "ip",     "ip");
+  wire("phone-go", "phone-input", "phone-out", "phone",  "phone");
+  wire("whois-go", "whois-input", "whois-out", "whois",  "domain");
+  wire("rev-go",   "rev-input",   "rev-out",   "revip",  "ip");
+  wire("em-go",    "em-input",    "em-out",    "emails", "domain");
+});
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "_layout.html" %}
+{% block title %}概览{% endblock %}
+{% block submenu %}
+  <a class="sub-item" href="/page/intel">⌖ 情报追踪</a>
+  <a class="sub-item" href="/page/mapping">⌗ 资产测绘</a>
+  <a class="sub-item" href="/page/recon">⌕ 信息收集</a>
+  <a class="sub-item" href="/page/avcheck">⌽ 杀软查询</a>
+  <a class="sub-item" href="/page/privesc">⚠ 提权辅助</a>
+  <a class="sub-item" href="/page/sorter">⌬ 资产分拣</a>
+  <a class="sub-item" href="/page/iptool">⌖ IP 转换</a>
+  <a class="sub-item" href="/page/tools">⚙ 小工具合集</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">AcqScan</div>
+    <div class="page-desc">资产 / 情报 / 测绘  Web 控制台 · 后台任务不丢, 切页继续跑</div>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-icon">⌖</div>
+    <div><div class="stat-value">4</div><div class="stat-label">情报追踪</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⌗</div>
+    <div><div class="stat-value">4</div><div class="stat-label">测绘平台</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⌕</div>
+    <div><div class="stat-value">4</div><div class="stat-label">信息收集</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⚙</div>
+    <div><div class="stat-value">10</div><div class="stat-label">小工具</div></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <div class="card-title">常用入口</div>
+  <div class="entry-grid">
+    <a class="entry-card" href="/page/intel">
+      <div class="ic">⌖</div>
+      <div>
+        <div class="name">情报追踪</div>
+        <div class="desc">IP / 手机号 / 域名 / Whois / 反查</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/mapping">
+      <div class="ic">⌗</div>
+      <div>
+        <div class="name">资产测绘</div>
+        <div class="desc">FoFa / 鹰图 / Quake / Shodan</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/recon">
+      <div class="ic">⌕</div>
+      <div>
+        <div class="name">信息收集</div>
+        <div class="desc">HOST 碰撞 / JS 爬 / 外链 / 邮箱</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/avcheck">
+      <div class="ic">⌽</div>
+      <div>
+        <div class="name">杀软查询</div>
+        <div class="desc">粘贴 tasklist, 自动识别</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/privesc">
+      <div class="ic">⚠</div>
+      <div>
+        <div class="name">提权辅助</div>
+        <div class="desc">粘贴 systeminfo, 找未打补丁</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/sorter">
+      <div class="ic">⌬</div>
+      <div>
+        <div class="name">资产分拣</div>
+        <div class="desc">IP / URL / 域名 自动归类</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/iptool">
+      <div class="ic">⌖</div>
+      <div>
+        <div class="name">IP 转换</div>
+        <div class="desc">5 列排版 / 逗号串行</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/mailurl">
+      <div class="ic">✉</div>
+      <div>
+        <div class="name">邮服 URL</div>
+        <div class="desc">Exchange / Zimbra / Roundcube...</div>
+      </div>
+    </a>
+    <a class="entry-card" href="/page/tools">
+      <div class="ic">⚙</div>
+      <div>
+        <div class="name">小工具合集</div>
+        <div class="desc">JSON / Base64 / URL / 去重 / 密码</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">使用提示</div>
+  <ul style="line-height:1.9; color:var(--t2); padding-left:20px;">
+    <li>所有查询都跑在后台线程, 切到别的模块照样能跑完, 回到原页面继续轮询结果</li>
+    <li>右下角会显示当前任务运行状态, 不会丢</li>
+    <li>测绘模块的 key 在对应页面顶部配置, 没配就跳过该平台</li>
+    <li>仅用于合法授权测试</li>
+  </ul>
+</div>
+{% endblock %}

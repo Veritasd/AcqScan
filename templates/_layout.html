@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% endblock %} · AcqScan</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+{% block head_extra %}{% endblock %}
+</head>
+<body>
+{# 顶部模块栏 - 9 个一级模块 #}
+<div class="module-bar">
+  <div class="brand">AcqScan</div>
+  <div class="module-list">
+    <a class="module-item" data-module="dash"  href="/">
+      <span class="icon">⌂</span> 概览
+    </a>
+    <a class="module-item" data-module="intel"   href="/page/intel">
+      <span class="icon">⌖</span> 情报追踪
+    </a>
+    <a class="module-item" data-module="mapping" href="/page/mapping">
+      <span class="icon">⌗</span> 资产测绘
+    </a>
+    <a class="module-item" data-module="recon"   href="/page/recon">
+      <span class="icon">⌕</span> 信息收集
+    </a>
+    <a class="module-item" data-module="avcheck" href="/page/avcheck">
+      <span class="icon">⌽</span> 杀软查询
+    </a>
+    <a class="module-item" data-module="privesc" href="/page/privesc">
+      <span class="icon">⚠</span> 提权辅助
+    </a>
+    <a class="module-item" data-module="sorter"  href="/page/sorter">
+      <span class="icon">⌬</span> 资产分拣
+    </a>
+    <a class="module-item" data-module="iptool"  href="/page/iptool">
+      <span class="icon">⌖</span> IP 转换
+    </a>
+    <a class="module-item" data-module="tools"   href="/page/tools">
+      <span class="icon">⚙</span> 小工具
+    </a>
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip">
+      <span class="avatar">A</span>
+      <span>admin</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" data-action="logout" type="button">退出</button>
+  </div>
+</div>
+
+{# 左边的子菜单 - 当前模块的子页 #}
+<aside class="sub-sidebar">
+  {% block submenu %}{% endblock %}
+</aside>
+
+<main class="main-area">
+  {% block content %}{% endblock %}
+</main>
+
+{# 任务运行中提示条 - 切页也不丢 #}
+<div class="task-strip" id="task-strip">
+  <span class="spinner"></span>
+  <span class="name"></span> · 后台跑着, 切页不影响
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+// 高亮顶部当前模块 + 当前子项
+(function () {
+  var p = location.pathname;
+  var mod = "";
+  if (p === "/") mod = "dash";
+  else {
+    var m = p.match(/^\/page\/([^/?]+)/);
+    if (m) mod = m[1];
+  }
+  document.querySelectorAll(".module-item").forEach(function (x) {
+    x.classList.toggle("active", x.dataset.module === mod);
+  });
+  document.querySelectorAll(".sub-item").forEach(function (x) {
+    if (x.href && x.href.split("?")[0] === location.pathname) {
+      x.classList.add("active");
+    }
+  });
+})();
+</script>
+{% block body_extra %}{% endblock %}
+</body>
+</html>

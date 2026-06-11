@@ -1,0 +1,102 @@
+{% extends "_layout.html" %}
+{% block title %}信息收集{% endblock %}
+{% block submenu %}
+  <a class="sub-item active" data-sub="hostc">⌕ HOST 碰撞</a>
+  <a class="sub-item" data-sub="js">⎘ JS 爬</a>
+  <a class="sub-item" data-sub="ext">⎙ 外链</a>
+  <a class="sub-item" data-sub="emc">✉ 邮箱爬</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">信息收集</div>
+    <div class="page-desc">HOST 碰撞 / JS 爬 / 外链 / 邮箱</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="hostc">HOST 碰撞</div>
+  <div class="tab" data-tab="js">JS 爬</div>
+  <div class="tab" data-tab="ext">外链</div>
+  <div class="tab" data-tab="emc">邮箱爬</div>
+</div>
+
+<div class="tab-panel active" data-panel="hostc">
+  <div class="card">
+    <div class="card-title">HOST 碰撞</div>
+    <div class="input-row">
+      <input class="form-control" id="hc-domain" placeholder="域名 example.com">
+      <input class="form-control" id="hc-list"   placeholder="域名列表 一行一个">
+      <button class="btn btn-primary" id="hc-go" type="button">跑</button>
+    </div>
+    <div id="hc-out"></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="js">
+  <div class="card">
+    <div class="card-title">JS 爬</div>
+    <div class="input-row">
+      <input class="form-control" id="js-url" placeholder="https://example.com">
+      <button class="btn btn-primary" id="js-go" type="button">跑</button>
+    </div>
+    <div id="js-out"></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="ext">
+  <div class="card">
+    <div class="card-title">外链收集</div>
+    <div class="input-row">
+      <input class="form-control" id="ex-url" placeholder="https://example.com">
+      <button class="btn btn-primary" id="ex-go" type="button">跑</button>
+    </div>
+    <div id="ex-out"></div>
+  </div>
+</div>
+
+<div class="tab-panel" data-panel="emc">
+  <div class="card">
+    <div class="card-title">邮箱爬</div>
+    <div class="input-row">
+      <input class="form-control" id="emc-url" placeholder="https://example.com">
+      <button class="btn btn-primary" id="emc-go" type="button">跑</button>
+    </div>
+    <div id="emc-out"></div>
+  </div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+function bind(btn, inps, outId, api, payloadFn) {
+  document.getElementById(btn).addEventListener("click", function () {
+    var v = inps.map(function (i) { return document.getElementById(i).value.trim(); });
+    if (v.some(function (x) { return !x; })) { AQ.toast("先填值", "error"); return; }
+    var out = document.getElementById(outId);
+    out.innerHTML = '<div class="empty-tip"><span class="spinner"></span> 跑着...</div>';
+    AQ.submit("/api/recon/" + api, payloadFn(v), function (p) {
+      var rows = [];
+      (p.partial || []).forEach(function (r) {
+        if (typeof r === "string") {
+          try { r = JSON.parse(r); } catch (e) { r = { line: r }; }
+        }
+        if (r && typeof r === "object") rows.push(r);
+      });
+      if (rows.length) AQ.renderTable(out, rows, [{ key: "url" }, { key: "hit" }]);
+    }, function (err, r) {
+      if (err) { out.innerHTML = '<div class="empty-tip text-danger">' + AQ.esc(err.message) + "</div>"; return; }
+      var rows = r.rows || (r.output || "").split("\n").map(function (l) { return { line: l }; });
+      AQ.renderTable(out, rows, [{ key: "url" }, { key: "hit" }]);
+    });
+  });
+}
+document.addEventListener("DOMContentLoaded", function () {
+  bind("hc-go",  ["hc-domain", "hc-list"], "hc-out", "hostcollision", function (v) {
+    return { domain: v[0], list: v[1] };
+  });
+  bind("js-go",  ["js-url"], "js-out", "crawljs", function (v) { return { url: v[0] }; });
+  bind("ex-go",  ["ex-url"], "ex-out", "externals", function (v) { return { url: v[0] }; });
+  bind("emc-go", ["emc-url"], "emc-out", "emails", function (v) { return { url: v[0] }; });
+});
+</script>
+{% endblock %}

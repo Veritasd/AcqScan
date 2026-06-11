@@ -1,0 +1,69 @@
+{% extends "_layout.html" %}
+{% block title %}提权辅助{% endblock %}
+{% block submenu %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">提权辅助</div>
+    <div class="page-desc">粘贴 systeminfo 输出 / 粘贴补丁列表, 找未打补丁</div>
+  </div>
+  <div>
+    <span class="muted" id="patch-count" style="font-size:12px;">补丁库加载中...</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">输入</div>
+  <div class="tabs">
+    <div class="tab active" data-tab="text">补丁文本</div>
+    <div class="tab" data-tab="kb">KB 列表</div>
+  </div>
+  <div class="tab-panel active" data-panel="text">
+    <textarea class="form-control" id="pe-text" rows="10" placeholder="粘贴 systeminfo 输出 / wmic qfe list / Get-Hotfix 都可以"></textarea>
+  </div>
+  <div class="tab-panel" data-panel="kb">
+    <textarea class="form-control" id="pe-kb" rows="10" placeholder="一行一个 KB, 比如 KB4551762"></textarea>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-primary" id="pe-go" type="button">扫描</button>
+  <button class="btn btn-ghost" id="pe-fill" type="button">填示例</button>
+</div>
+
+<div class="card">
+  <div class="card-title">未打补丁 / 可提权</div>
+  <div id="pe-out"></div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  AQ.api("/api/privesc/patchcount").then(function (r) {
+    document.getElementById("patch-count").textContent = "补丁库 " + r.count + " 条";
+  });
+  document.getElementById("pe-fill").addEventListener("click", function () {
+    document.getElementById("pe-text").value = "Host Name:                 DC01\nOS Name:                   Microsoft Windows Server 2019 Datacenter\nOS Version:                10.0.17763 N/A Build 17763\n\n[Type]: hotfixID      InstalledBy          InstalledOn\n[01]: KB5034441                              2024-02-13\n[02]: KB5028168                              2024-02-13\n[03]: KB4551762                              2020-03-10\n[04]: KB4589208                              2021-03-10\n";
+  });
+  document.getElementById("pe-go").addEventListener("click", function () {
+    var text = document.getElementById("pe-text").value;
+    var kb   = document.getElementById("pe-kb").value;
+    var out  = document.getElementById("pe-out");
+    AQ.api("/api/privesc/check", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, kb: kb }) })
+      .then(function (r) {
+        if (!r.hits || !r.hits.length) {
+          out.innerHTML = '<div class="empty-tip text-success">没找到未打的提权补丁 (也可能是 KB 没采集到)</div>';
+          return;
+        }
+        AQ.renderTable(out, r.hits, [
+          { title: "KB", render: function (h) { return '<span class="tag tag-warn">' + AQ.esc(h.kb) + "</span>"; } },
+          { title: "CVE", render: function (h) { return h.cve.map(function (c) { return '<span class="tag tag-danger">' + AQ.esc(c) + "</span>"; }).join(" "); } },
+          { title: "名称", render: function (h) { return h.name; } },
+          { title: "等级", render: function (h) { return '<span class="tag tag-danger">' + AQ.esc(h.level) + "</span>"; } },
+          { title: "说明", render: function (h) { return h.note; } },
+        ]);
+      });
+  });
+});
+</script>
+{% endblock %}

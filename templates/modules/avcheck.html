@@ -1,0 +1,59 @@
+{% extends "_layout.html" %}
+{% block title %}杀软查询{% endblock %}
+{% block submenu %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">杀软查询</div>
+    <div class="page-desc">粘贴 tasklist / 进程列表, 自动识别</div>
+  </div>
+  <div>
+    <span class="muted" id="rule-count" style="font-size:12px;">规则加载中...</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">输入</div>
+  <textarea class="form-control" id="av-input" rows="12" placeholder="一行一个进程名, 比如 avp.exe &#10;mssecsvc.exe &#10;360Tray.exe"></textarea>
+  <div class="divider"></div>
+  <button class="btn btn-primary" id="av-go" type="button">识别</button>
+  <button class="btn btn-ghost" id="av-fill" type="button">填示例</button>
+</div>
+
+<div class="card">
+  <div class="card-title">识别结果</div>
+  <div id="av-out"></div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  AQ.api("/api/avcheck/rulecount").then(function (r) {
+    document.getElementById("rule-count").textContent = "已配 " + r.count + " 条规则";
+  });
+  document.getElementById("av-fill").addEventListener("click", function () {
+    document.getElementById("av-input").value =
+      "System Idle Process\nSystem\nsmss.exe\ncsrss.exe\navp.exe  卡巴\n360Tray.exe\n360safe.exe\nZhuDongFangYu.exe\nQQPCMgr.exe\nHipsMain.exe\nHipsTray.exe\nMsMpEng.exe\nNisSrv.exe\nekrn.exe\negui.exe\nccSvcHst.exe\nSAVAdminService.exe\nPccNTMon.exe\nPSANHost.exe\nNortonSecurity.exe\nMfeAVSvc.exe\nbdagent.exe\nV3Svc.exe\nV3Agent.exe\nTmProxy.exe\nTMBMSRV.exe\nCoreMain.exe\n金山毒霸\nSafeDogGuardCenter\nD_Safe_Manage.exe\nDLPClient.exe\nUniAccessAgent.exe";
+  });
+  document.getElementById("av-go").addEventListener("click", function () {
+    var t = document.getElementById("av-input").value;
+    if (!t.trim()) { AQ.toast("先贴点", "error"); return; }
+    var out = document.getElementById("av-out");
+    AQ.api("/api/avcheck/scan", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: t }) })
+      .then(function (r) {
+        if (!r.hits || !r.hits.length) {
+          out.innerHTML = '<div class="empty-tip">没识别到任何杀软/办公</div>';
+          return;
+        }
+        AQ.renderTable(out, r.hits, [
+          { title: "命中关键词", render: function (h) { return h.kw; } },
+          { title: "类型", render: function (h) { return '<span class="tag">' + AQ.esc(h.type) + "</span>"; } },
+          { title: "名称", render: function (h) { return '<strong>' + AQ.esc(h.name) + "</strong>"; } },
+        ]);
+      });
+  });
+});
+</script>
+{% endblock %}

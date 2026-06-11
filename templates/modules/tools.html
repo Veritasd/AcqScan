@@ -1,0 +1,197 @@
+{% extends "_layout.html" %}
+{% block title %}小工具合集{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">小工具合集</div>
+    <div class="page-desc">常用的几个小工具, 一次性塞这儿</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">JSON 格式化 / 压缩</div>
+    <div class="form-label">输入</div>
+    <textarea class="form-control" id="t-json-in" rows="6" placeholder='{"a":1}'></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-primary btn-sm" data-tool="json" data-in="t-json-in" data-out="t-json-out" type="button">格式化</button>
+    <button class="btn btn-ghost btn-sm"   data-tool="min"  data-in="t-json-in" data-out="t-json-out" type="button">压缩</button>
+    <div class="form-label" style="margin-top:10px;">结果</div>
+    <textarea class="form-control" id="t-json-out" rows="6" readonly placeholder="结果在这"></textarea>
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-json-out" type="button">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Base64 编解码</div>
+    <div class="form-label">输入</div>
+    <textarea class="form-control" id="t-b64-in" rows="6"></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-primary btn-sm" data-tool="b64e" data-in="t-b64-in" data-out="t-b64-out" type="button">编码</button>
+    <button class="btn btn-ghost btn-sm"   data-tool="b64d" data-in="t-b64-in" data-out="t-b64-out" type="button">解码</button>
+    <div class="form-label" style="margin-top:10px;">结果</div>
+    <textarea class="form-control" id="t-b64-out" rows="6" readonly></textarea>
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-b64-out" type="button">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">URL 编解码</div>
+    <div class="form-label">输入</div>
+    <textarea class="form-control" id="t-url-in" rows="4"></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-primary btn-sm" data-tool="urle" data-in="t-url-in" data-out="t-url-out" type="button">编码</button>
+    <button class="btn btn-ghost btn-sm"   data-tool="urld" data-in="t-url-in" data-out="t-url-out" type="button">解码</button>
+    <div class="form-label" style="margin-top:10px;">结果</div>
+    <textarea class="form-control" id="t-url-out" rows="4" readonly></textarea>
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-url-out" type="button">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">MD5</div>
+    <div class="form-label">输入</div>
+    <textarea class="form-control" id="t-md5-in" rows="3"></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-primary btn-sm" data-tool="md5" data-in="t-md5-in" data-out="t-md5-out" type="button">计算</button>
+    <div class="form-label" style="margin-top:10px;">结果</div>
+    <input class="form-control mono" id="t-md5-out" readonly placeholder="32 位 MD5">
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-md5-out" type="button">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">随机密码</div>
+    <div class="input-row">
+      <input class="form-control" id="t-pw-len" placeholder="长度" value="16" style="max-width:100px;">
+      <button class="btn btn-primary btn-sm" data-tool="pwd" type="button">生成</button>
+    </div>
+    <textarea class="form-control mono" id="t-pw-out" rows="3" style="margin-top:8px;" readonly placeholder="生成的密码在这"></textarea>
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-pw-out" type="button">复制</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">字符串去重 / 排序</div>
+    <div class="form-label">输入 (一行一个)</div>
+    <textarea class="form-control" id="t-uni-in" rows="4"></textarea>
+    <div class="divider"></div>
+    <button class="btn btn-primary btn-sm" data-tool="uniq" data-in="t-uni-in" data-out="t-uni-out" type="button">去重</button>
+    <button class="btn btn-ghost btn-sm"   data-tool="sort" data-in="t-uni-in" data-out="t-uni-out" type="button">排序</button>
+    <div class="form-label" style="margin-top:10px;">结果</div>
+    <textarea class="form-control" id="t-uni-out" rows="4" readonly></textarea>
+    <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-copy="t-uni-out" type="button">复制</button></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">CIDR 拆解 / 包含判断</div>
+  <div class="grid-2">
+    <div>
+      <div class="form-label">CIDR</div>
+      <input class="form-control" id="t-cidr-in" placeholder="192.168.0.0/16">
+    </div>
+    <div>
+      <div class="form-label">单个 IP (包含判断用)</div>
+      <input class="form-control" id="t-cip-in" placeholder="192.168.5.5">
+    </div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-primary btn-sm" data-tool="cidr-info" type="button">拆解</button>
+  <button class="btn btn-ghost btn-sm"   data-tool="cidr-contains" type="button">是否包含</button>
+  <div id="t-cidr-out" class="output-area" style="margin-top:10px; min-height:80px;"><span class="placeholder">结果在这</span></div>
+</div>
+
+<div class="card">
+  <div class="card-title">正则匹配</div>
+  <div class="input-row">
+    <input class="form-control" id="t-rx-p" placeholder="正则, 比如 ([a-z0-9]+)@example\\.com">
+    <input class="form-control" id="t-rx-f" placeholder="标志, 比如 gi" style="max-width:100px;">
+  </div>
+  <div class="form-label" style="margin-top:8px;">待匹配文本</div>
+  <textarea class="form-control" id="t-rx-t" rows="5"></textarea>
+  <div class="divider"></div>
+  <button class="btn btn-primary btn-sm" data-tool="regex" type="button">匹配</button>
+  <div id="t-rx-out" class="output-area" style="margin-top:10px; min-height:80px;"><span class="placeholder">结果在这</span></div>
+</div>
+
+<div class="card">
+  <div class="card-title">时间戳转换</div>
+  <div class="input-row">
+    <input class="form-control" id="t-ts-in" placeholder="1710000000 或 1710000000000">
+    <button class="btn btn-primary btn-sm" data-tool="ts" data-in="t-ts-in" data-out="t-ts-out" type="button">→ 日期</button>
+  </div>
+  <div class="input-row" style="margin-top:8px;">
+    <input class="form-control" id="t-dt-in" placeholder="2024-03-10 12:00:00">
+    <button class="btn btn-ghost btn-sm" data-tool="dt" data-in="t-dt-in" data-out="t-dt-out" type="button">→ 时间戳</button>
+  </div>
+  <div class="form-label" style="margin-top:10px;">结果</div>
+  <input class="form-control mono" id="t-ts-out" readonly placeholder="日期结果">
+  <div style="height:8px;"></div>
+  <input class="form-control mono" id="t-dt-out" readonly placeholder="时间戳结果">
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // 通用 input->output 工具
+  function toolCall(tool, payload, outEl) {
+    return AQ.api("/api/tools/" + tool, { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}) })
+      .then(function (r) {
+        if (outEl) {
+          if ("value" in outEl) outEl.value = r.output || "";
+          else outEl.textContent = r.output || "";
+        }
+        return r;
+      });
+  }
+  // 带 data-in/data-out 的按钮
+  document.querySelectorAll("[data-tool][data-in]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var inId = b.dataset.in, outId = b.dataset.out;
+      var t = b.dataset.tool;
+      var inEl = document.getElementById(inId);
+      var outEl = document.getElementById(outId);
+      var payload = {};
+      if (t === "cidr-info")     payload = { cidr: inEl.value };
+      else if (t === "ts")       payload = { ts:   inEl.value };
+      else if (t === "dt")       payload = { dt:   inEl.value };
+      else                       payload = { text: inEl.value };
+      toolCall(t, payload, outEl);
+    });
+  });
+  // 密码按钮
+  var pwdBtn = document.querySelector('[data-tool="pwd"]');
+  if (pwdBtn) pwdBtn.addEventListener("click", function () {
+    var n = parseInt(document.getElementById("t-pw-len").value) || 16;
+    toolCall("pwd", { len: n }, document.getElementById("t-pw-out"));
+  });
+  // CIDR 拆解 / 包含判断
+  var cidrBtn = document.querySelector('[data-tool="cidr-info"]');
+  if (cidrBtn) cidrBtn.addEventListener("click", function () {
+    toolCall("cidr-info", { cidr: document.getElementById("t-cidr-in").value },
+             document.getElementById("t-cidr-out"));
+  });
+  var containsBtn = document.querySelector('[data-tool="cidr-contains"]');
+  if (containsBtn) containsBtn.addEventListener("click", function () {
+    toolCall("cidr-contains", {
+      cidr: document.getElementById("t-cidr-in").value,
+      ip:   document.getElementById("t-cip-in").value,
+    }, document.getElementById("t-cidr-out"));
+  });
+  // 正则
+  var rxBtn = document.querySelector('[data-tool="regex"]');
+  if (rxBtn) rxBtn.addEventListener("click", function () {
+    toolCall("regex", {
+      pattern: document.getElementById("t-rx-p").value,
+      flags:   document.getElementById("t-rx-f").value,
+      text:    document.getElementById("t-rx-t").value,
+    }, document.getElementById("t-rx-out"));
+  });
+  // 复制按钮
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById(b.dataset.copy);
+      AQ.copy(el.value !== undefined ? el.value : el.textContent);
+    });
+  });
+});
+</script>
+{% endblock %}

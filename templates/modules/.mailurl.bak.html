@@ -1,0 +1,50 @@
+{% extends "_layout.html" %}
+{% block title %}邮服 URL{% endblock %}
+{% block submenu %}
+  <div class="sub-title">邮服 URL</div>
+  <a class="sub-item active" data-sub="gen">✉ 生成 URL</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">邮服 URL</div>
+    <div class="page-desc">从域名生成所有可能邮服 URL</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">生成</div>
+  <div class="input-row">
+    <input class="form-control" id="mu-domain" placeholder="example.com">
+    <select class="form-control" id="mu-type" style="max-width:180px;">
+      <option value="all">全部</option>
+      <option value="exchange">Exchange</option>
+      <option value="zimbra">Zimbra</option>
+      <option value="roundcube">Roundcube</option>
+      <option value="webmail">通用 Webmail</option>
+    </select>
+    <button class="btn btn-primary" id="mu-go" type="button">生成</button>
+  </div>
+  <div id="mu-out" style="margin-top:14px;"></div>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("mu-go").addEventListener("click", function () {
+    var d = document.getElementById("mu-domain").value.trim();
+    if (!d) { AQ.toast("先填域名", "error"); return; }
+    var t = document.getElementById("mu-type").value;
+    var out = document.getElementById("mu-out");
+    AQ.api("/api/mailurl/gen", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: d, type: t }) })
+      .then(function (r) {
+        AQ.renderTable(out, r.urls.map(function (u) { return { url: u }; }), [
+          { key: "url", title: "URL" },
+        ]);
+      });
+  });
+});
+</script>
+{% endblock %}

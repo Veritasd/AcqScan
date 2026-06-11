@@ -1,0 +1,162 @@
+{% extends "_layout.html" %}
+{% block title %}资产测绘{% endblock %}
+{% block submenu %}
+  <a class="sub-item active" href="/page/mapping">⌗ 统一查询</a>
+  <a class="sub-item" href="/page/mapping?tab=keys">⚙ Key 配置</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">资产测绘</div>
+    <div class="page-desc">FoFa / 鹰图 / Quake / Shodan 统一查询, 表格输出</div>
+  </div>
+  <div>
+    <button class="btn btn-ghost btn-sm" id="reload-keys" type="button">重载 Key</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">查询条件</div>
+  <div class="input-row">
+    <input class="form-control" id="q-input" placeholder='FoFa: title="百度"  |  Hunter: domain="baidu.com"  |  Quake: app:"nginx"  |  Shodan: apache country:CN'>
+    <select class="form-control" id="q-engine" style="max-width:130px;">
+      <option value="all">全部平台</option>
+      <option value="fofa">FoFa</option>
+      <option value="hunter">鹰图</option>
+      <option value="quake">Quake</option>
+      <option value="shodan">Shodan</option>
+    </select>
+    <input class="form-control" id="q-size" placeholder="条数" value="50" style="max-width:100px;">
+    <button class="btn btn-primary" id="q-go" type="button">查询</button>
+  </div>
+  <div class="muted" id="key-status" style="margin-top:8px; font-size:12px;">key 状态加载中...</div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    查询结果
+    <button class="btn btn-ghost btn-sm" id="export-csv" type="button" style="margin-left:auto;">导出 CSV</button>
+  </div>
+  <div id="map-out"></div>
+</div>
+
+<div class="card" id="keys-card" style="display:none;">
+  <div class="card-title">Key 配置</div>
+  <div class="grid-2">
+    <div>
+      <div class="form-label">FoFa Email</div>
+      <input class="form-control" id="k-fofa-email">
+    </div>
+    <div>
+      <div class="form-label">FoFa Key</div>
+      <input class="form-control" id="k-fofa-key">
+    </div>
+    <div>
+      <div class="form-label">鹰图 Key</div>
+      <input class="form-control" id="k-hunter">
+    </div>
+    <div>
+      <div class="form-label">Quake Token</div>
+      <input class="form-control" id="k-quake">
+    </div>
+    <div>
+      <div class="form-label">Shodan Key</div>
+      <input class="form-control" id="k-shodan">
+    </div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn btn-primary" id="save-keys" type="button">保存 Key</button>
+  <span class="muted" id="keys-tip" style="margin-left:10px; font-size:12px;">保存后写 config/asset_keys.ini, 改完点重载</span>
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+var lastRows = [];
+document.addEventListener("DOMContentLoaded", function () {
+  // 加载 key 状态
+  AQ.api("/api/mapping/keys").then(function (d) {
+    var ks = d.keys || {};
+    var txt = [];
+    for (var k in ks) txt.push(k + ": " + (ks[k] ? "已配" : "未配"));
+    document.getElementById("key-status").textContent = "key 状态 - " + txt.join(" | ");
+  });
+  // 加载初始 key 值
+  AQ.api("/api/mapping/keys/edit").then(function (d) {
+    document.getElementById("k-fofa-email").value = d.fofa_email || "";
+    document.getElementById("k-fofa-key").value   = d.fofa_key || "";
+    document.getElementById("k-hunter").value     = d.hunter || "";
+    document.getElementById("k-quake").value      = d.quake || "";
+    document.getElementById("k-shodan").value     = d.shodan || "";
+  });
+  // tab 切换显示 key 配置
+  if (location.search.indexOf("tab=keys") >= 0) {
+    document.getElementById("keys-card").style.display = "block";
+  }
+
+  document.getElementById("reload-keys").addEventListener("click", function () {
+    AQ.api("/api/mapping/keys/reload", { method: "POST" }).then(function () {
+      AQ.toast("已重载");
+      location.reload();
+    });
+  });
+  document.getElementById("save-keys").addEventListener("click", function () {
+    var p = {
+      fofa_email: document.getElementById("k-fofa-email").value,
+      fofa_key:   document.getElementById("k-fofa-key").value,
+      hunter:     document.getElementById("k-hunter").value,
+      quake:      document.getElementById("k-quake").value,
+      shodan:     document.getElementById("k-shodan").value,
+    };
+    AQ.api("/api/mapping/keys/save", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) })
+      .then(function () { AQ.toast("已保存, 点重载生效"); });
+  });
+
+  document.getElementById("q-go").addEventListener("click", function () {
+    var q = document.getElementById("q-input").value.trim();
+    if (!q) { AQ.toast("先填 query", "error"); return; }
+    var payload = {
+      query: q,
+      engine: document.getElementById("q-engine").value,
+      size: parseInt(document.getElementById("q-size").value) || 50,
+    };
+    var out = document.getElementById("map-out");
+    out.innerHTML = '<div class="empty-tip"><span class="spinner"></span> 查着...</div>';
+    AQ.submit("/api/mapping/run", payload, function (p) {
+      var rows = [];
+      (p.partial || []).forEach(function (r) {
+        if (typeof r === "string") {
+          try { r = JSON.parse(r); } catch (e) { return; }
+        }
+        if (r && typeof r === "object") rows.push(r);
+      });
+      if (rows.length) {
+        AQ.renderTable(out, rows, [
+          { key: "ip" }, { key: "port" }, { key: "domain" },
+          { key: "proto" }, { key: "server" }, { key: "title" }, { key: "source" },
+        ]);
+      }
+    }, function (err, r) {
+      if (err) { out.innerHTML = '<div class="empty-tip text-danger">' + AQ.esc(err.message) + "</div>"; return; }
+      lastRows = r.rows || [];
+      AQ.renderTable(out, lastRows, [
+        { key: "ip" }, { key: "port" }, { key: "domain" },
+        { key: "proto" }, { key: "server" }, { key: "title" }, { key: "source" },
+      ]);
+    });
+  });
+
+  document.getElementById("export-csv").addEventListener("click", function () {
+    if (!lastRows.length) { AQ.toast("没结果", "error"); return; }
+    var head = ["ip", "port", "domain", "proto", "server", "title", "source"];
+    var csv = head.join(",") + "\n" + lastRows.map(function (r) {
+      return head.map(function (k) {
+        var v = String(r[k] || "").replace(/"/g, '""');
+        return '"' + v + '"';
+      }).join(",");
+    }).join("\n");
+    AQ.download("mapping_" + Date.now() + ".csv", csv);
+  });
+});
+</script>
+{% endblock %}
